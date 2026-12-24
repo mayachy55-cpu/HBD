@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7ebe6" />
+  <meta name="description" content="A little birthday surprise for Prijmu, from Hem." />
+  <title>Happy Birthday, Prijmu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=DM+Sans:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="viewport" id="scene-one">
+    <!-- Safe audio element (missing ./music.mp3 is handled gracefully) -->
+    <audio id="bg-music" src="./music.mp3" preload="metadata" loop playsinline></audio>
+
+    <!-- Minimal top-right HUD pills -->
+    <nav class="hud" aria-label="Controls">
+      <button
+        id="sound-btn"
+        class="hud-pill"
+        type="button"
+        aria-label="Toggle sound"
+        aria-pressed="false"
+      >
+        <svg class="hud-icon icon-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <svg class="hud-icon icon-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span>Sound</span>
+      </button>
+
+      <button
+        id="replay-btn"
+        class="hud-pill"
+        type="button"
+        aria-label="Replay Scene 1"
+      >
+        <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Replay</span>
+      </button>
+    </nav>
+
+    <!-- Centered top eyebrow text -->
+    <header class="eyebrow-wrap">
+      <p class="eyebrow">a little something for you, Prijmu</p>
+    </header>
+
+    <!-- Responsive interactive SVG stage -->
+    <div
+      id="bow-stage"
+      class="bow-stage"
+      role="button"
+      tabindex="0"
+      aria-label="Pull down and release, or tap, to launch the arrow into the heart"
+    >
+      <svg
+        id="scene-svg"
+        class="scene-svg"
+        viewBox="0 0 360 560"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+      >
+        <defs>
+          <!-- Soft ambient halo behind heart target -->
+          <radialGradient id="heart-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d6336c" stop-opacity="0.22" />
+            <stop offset="55%" stop-color="#ff758f" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#f7ebe6" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Glossy rose heart radial gradient (#d6336c -> #8f103b) -->
+          <radialGradient id="heart-grad" cx="38%" cy="30%" r="72%" fx="34%" fy="26%">
+            <stop offset="0%" stop-color="#f05a8c" />
+            <stop offset="32%" stop-color="#d6336c" />
+            <stop offset="78%" stop-color="#a71849" />
+            <stop offset="100%" stop-color="#8f103b" />
+          </radialGradient>
+
+          <!-- Soft inner rim glow for glossy volume -->
+          <radialGradient id="heart-gloss" cx="32%" cy="24%" r="40%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.56" />
+            <stop offset="55%" stop-color="#ffe0ea" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Curved wooden bow gradient (#7c4738 -> #3d231d) -->
+          <linearGradient id="wood-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#8c5342" />
+            <stop offset="40%" stop-color="#7c4738" />
+            <stop offset="100%" stop-color="#3d231d" />
+          </linearGradient>
+
+          <!-- Warm wood edge highlight -->
+          <linearGradient id="wood-highlight" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#a86d59" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#c48a73" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#a86d59" stop-opacity="0.2" />
+          </linearGradient>
+
+          <!-- Gold arrowhead & accents (#e9b84a) -->
+          <linearGradient id="gold-tip-left" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fae49c" />
+            <stop offset="100%" stop-color="#e9b84a" />
+          </linearGradient>
+          <linearGradient id="gold-tip-right" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e9b84a" />
+            <stop offset="100%" stop-color="#b8841e" />
+          </linearGradient>
+
+          <!-- Subtle shadows -->
+          <filter id="heart-shadow" x="-30%" y="-30%" width="160%" height="165%">
+            <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#8f103b" flood-opacity="0.26" />
+          </filter>
+
+          <filter id="bow-shadow" x="-15%" y="-25%" width="130%" height="165%">
+            <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#3d231d" flood-opacity="0.22" />
+          </filter>
+
+          <filter id="arrow-shadow" x="-80%" y="-15%" width="260%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#3d231d" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <!-- Ambient halo behind heart -->
+        <circle cx="180" cy="124" r="108" fill="url(#heart-halo)" />
+
+        <!-- Subtle aiming guide dashes between arrow tip and heart -->
+        <line
+          id="aim-guide"
+          x1="180"
+          y1="210"
+          x2="180"
+          y2="232"
+          stroke="#d6336c"
+          stroke-width="1.5"
+          stroke-dasharray="3 5"
+          stroke-linecap="round"
+          opacity="0.32"
+        />
+
+        <!-- Heart impact shockwave rings -->
+        <g id="impact-rings" aria-hidden="true">
+          <circle id="ring-outer" cx="180" cy="124" r="46" fill="none" stroke="#e9b84a" stroke-width="2.5" opacity="0" />
+          <circle id="ring-inner" cx="180" cy="124" r="38" fill="none" stroke="#d6336c" stroke-width="2" opacity="0" />
+        </g>
+
+        <!-- 1. Glossy Rose Heart Target -->
+        <g id="heart-target" class="heart-target" filter="url(#heart-shadow)">
+          <path
+            d="M180 198 C176 194 102 145 102 99 C102 70 125 50 151 50 C166 50 176 60 180 71 C184 60 194 50 209 50 C235 50 258 70 258 99 C258 145 184 194 180 198 Z"
+            fill="url(#heart-grad)"
+          />
+          <path
+            d="M180 198 C176 194 102 145 102 99 C102 70 125 50 151 50 C166 50 176 60 180 71 C184 60 194 50 209 50 C235 50 258 70 258 99 C258 145 184 194 180 198 Z"
+            fill="url(#heart-gloss)"
+          />
+          <!-- Soft white specular highlight arc -->
+          <path
+            d="M126 98 C126 80 137 69 152 68"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="6.5"
+            stroke-linecap="round"
+            opacity="0.52"
+          />
+          <circle cx="164" cy="70" r="2.6" fill="#ffffff" opacity="0.55" />
+          <!-- Subtle right-edge rim sheen -->
+          <path
+            d="M236 112 C233 130 218 152 198 171"
+            fill="none"
+            stroke="#ffb3c1"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            opacity="0.28"
+          />
+        </g>
+
+        <!-- Dynamic SVG Bowstring (#8c6d62) -->
+        <polyline
+          id="bow-string"
+          points="68,378 180,378 292,378"
+          fill="none"
+          stroke="#8c6d62"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        <!-- 2. Curved Wooden Bow (#7c4738 -> #3d231d) -->
+        <g id="bow-assembly" filter="url(#bow-shadow)">
+          <!-- Main dark bark body -->
+          <path
+            id="bow-wood"
+            d="M68 378 Q122 316 180 310 Q238 316 292 378"
+            fill="none"
+            stroke="url(#wood-grad)"
+            stroke-width="14"
+            stroke-linecap="round"
+          />
+          <!-- Warm top highlight along the curve -->
+          <path
+            id="bow-highlight"
+            d="M78 369 Q127 313 180 307 Q233 313 282 369"
+            fill="none"
+            stroke="url(#wood-highlight)"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <!-- Center wrapped grip -->
+          <g id="bow-grip">
+            <rect x="163" y="301" width="34" height="17" rx="8" fill="#3d231d" />
+            <path d="M170 301 L170 318 M180 301 L180 318 M190 301 L190 318" stroke="#e9b84a" stroke-width="1.4" opacity="0.68" />
+          </g>
+          <!-- Gold limb tip nocks -->
+          <circle id="tip-left" cx="68" cy="378" r="4.8" fill="#e9b84a" stroke="#3d231d" stroke-width="1.3" />
+          <circle id="tip-right" cx="292" cy="378" r="4.8" fill="#e9b84a" stroke="#3d231d" stroke-width="1.3" />
+        </g>
+
+        <!-- Dynamic Arrow (shaft #3d231d, gold tip #e9b84a, rose fletching #d6336c) -->
+        <g id="arrow-group" filter="url(#arrow-shadow)">
+          <!-- Rose fletching vanes -->
+          <path d="M180 347 L166 364 L166 378 L180 368 Z" fill="#d6336c" />
+          <path d="M180 347 L194 364 L194 378 L180 368 Z" fill="#d6336c" />
+          <path d="M180 347 L171 363 L171 374 L180 368 Z" fill="#ff758f" opacity="0.55" />
+          <path d="M180 347 L189 363 L189 374 L180 368 Z" fill="#b5174b" opacity="0.45" />
+          <!-- Gold fletching binding collar -->
+          <rect x="176.2" y="346" width="7.6" height="3.2" rx="1.4" fill="#e9b84a" />
+
+          <!-- Dark bark shaft -->
+          <rect x="177.2" y="254" width="5.6" height="123" rx="2.8" fill="#3d231d" />
+          <line x1="178.7" y1="258" x2="178.7" y2="372" stroke="#7c4738" stroke-width="1.2" opacity="0.65" />
+
+          <!-- Nock notch -->
+          <rect x="176.5" y="373.5" width="7" height="5" rx="2" fill="#e9b84a" />
+
+          <!-- Gold arrowhead tip -->
+          <polygon points="180,234 168.5,261 180,255.5" fill="url(#gold-tip-left)" />
+          <polygon points="180,234 191.5,261 180,255.5" fill="url(#gold-tip-right)" />
+          <rect x="176" y="255" width="8" height="3.2" rx="1.4" fill="#b8841e" />
+        </g>
+
+        <!-- Impact entry sheen dot so arrow reads as nestled inside the glossy heart -->
+        <circle id="entry-glint" cx="180" cy="126" r="0" fill="#ffffff" opacity="0" />
+
+        <!-- Burst particle layer rendered dynamically on impact -->
+        <g id="particles-layer" aria-hidden="true"></g>
+      </svg>
+    </div>
+
+    <!-- Bottom subtle pulsing prompt -->
+    <footer class="prompt-wrap">
+      <p id="pull-prompt" class="pull-prompt">Pull down &amp; release (or tap)</p>
+    </footer>
+
+    <!-- ============================================================
+         SCENE 2: Editorial Banner Transition (Circular Wipe)
+         ============================================================ -->
+    <section
+      id="scene-two"
+      class="scene-two"
+      aria-label="Happy Birthday banner for Prijmu"
+      aria-hidden="true"
+      inert
+    >
+      <div class="editorial-stack">
+        <p class="editorial-kicker">make a wish...</p>
+
+        <h1 class="editorial-heading">Happy Birthday</h1>
+
+        <svg
+          class="editorial-swoosh"
+          viewBox="0 0 320 34"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            id="banner-swoosh"
+            class="banner-swoosh-path"
+            d="M12 20 C88 30 206 24 308 10"
+            stroke="#e9b84a"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <p class="editorial-name">Prijmu</p>
+        <p class="editorial-subtitle">to someone worth celebrating</p>
+        <p class="editorial-sender">from Hem</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 3: Blooming Heart Tree Finale (High-DPI Canvas)
+         ============================================================ -->
+    <section
+      id="scene-three"
+      class="scene-three"
+      aria-label="Birthday wishes for Prijmu"
+      aria-hidden="true"
+      inert
+    >
+      <header id="tree-caption" class="tree-caption">
+        <h2 class="tree-heading">Happy Birthday, Prijmu</h2>
+        <p class="tree-subtext">Here&rsquo;s to a year that blooms</p>
+      </header>
+
+      <div class="tree-canvas-wrap">
+        <canvas id="treeCanvas" class="tree-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <button id="open-card-btn" class="scene-action tree-next" type="button">
+        Open Birthday Card
+      </button>
+    </section>
+
+    <section
+      id="scene-four"
+      class="scene-four"
+      aria-label="Birthday letter for Prijmu"
+      aria-hidden="true"
+      inert
+    >
+      <div class="letter-layout">
+        <article class="birthday-letter">
+          <header class="letter-header">
+            <p class="letter-kicker">a note, just for you</p>
+            <h2 class="letter-heading">Dear Prijmu,</h2>
+            <div class="letter-photo-frame">
+              <img
+                class="letter-photo"
+                src="./photo.jpg"
+                alt="Birthday portrait of a person in a black-and-white checked shirt."
+                width="768"
+                height="1024"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </header>
+
+          <div class="letter-body">
+            <p>
+              Prijmu, you bring so much joy to the people around you. I hope the
+              year ahead meets you with kindness, bright surprises, and plenty
+              of reasons to smile.
+            </p>
+            <p>
+              May you keep growing toward everything you dream of, while finding
+              beauty in the small moments along the way. You deserve to feel
+              celebrated today and every day.
+            </p>
+            <p>
+              Here&rsquo;s to new adventures, warm memories, and a year that
+              feels wonderfully yours.
+            </p>
+          </div>
+
+          <footer class="letter-signoff">
+            <p>With all my love,</p>
+            <p class="sender-note">Hem</p>
+          </footer>
+        </article>
+
+        <button id="continue-btn" class="scene-action" type="button">Continue</button>
+      </div>
+    </section>
+
+    <section
+      id="scene-five"
+      class="scene-five"
+      aria-label="Birthday keepsake for Prijmu"
+      aria-hidden="true"
+      inert
+    >
+      <div class="keepsake">
+        <p class="keepsake-kicker">keep this close</p>
+        <h2 class="keepsake-heading">For you, Prijmu</h2>
+        <div class="keepsake-art-frame">
+          <video
+            id="keepsake-video"
+            class="keepsake-video"
+            poster="./scene-five-poster.jpg"
+            aria-label="Birthday video for Prijmu: two characters sharing a sweet kiss in a car"
+            role="img"
+            muted
+            loop
+            playsinline
+            preload="none"
+          >
+            <source src="./scene-five-kiss.mp4" type="video/mp4" />
+          </video>
+          <img
+            class="keepsake-art-poster"
+            src="./scene-five-poster.jpg"
+            alt="Two illustrated characters sharing a kiss in a car."
+          />
+        </div>
+        <p class="keepsake-message">
+          May the days ahead be full of love, laughter, and little moments that
+          remind you how wonderful it is to be you.
+        </p>
+        <p class="keepsake-signoff">With love, Hem</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
